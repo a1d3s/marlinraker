@@ -4,3 +4,7 @@ marlinraker_files/
 build/
 dist/
 *.iml
+
+config/database.json
+config/logs/
+data/
