@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to Marlinraker will be documented in this file.
-## 0.2.4-alpha - 2026-12-04
+## 0.2.5-alpha - 2026-12-04
 ### Bug Fixes
 
 - Reset persistent toolhead limit overrides on `RESTART`, `FIRMWARE_RESTART`, and `M502` (`M502\nM503`)
