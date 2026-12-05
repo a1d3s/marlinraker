@@ -1,6 +1,7 @@
 {
   "name": "marlinraker",
   "version": "0.2.5",
+  "moonrakerVersion": "v0.8.0-309",
   "main": "src/Server.ts",
   "scripts": {
     "dev": "cross-env NODE_ENV=development MARLINRAKER_DIR=./marlinraker_files/ ts-node --files src/Server.ts --serve-static --extended-logs",

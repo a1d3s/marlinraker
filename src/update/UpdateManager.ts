@@ -48,7 +48,7 @@ class UpdateManager {
         const scriptsDir = path.join(rootDir, "update_scripts");
         fs.mkdirsSync(scriptsDir);
         for (const file of fs.readdirSync(scriptsDir, { withFileTypes: true })) {
-            if (!file.isFile() || file.name.startsWith("_")) continue;
+            if (!file.isFile() && !file.isSymbolicLink() || file.name.startsWith("_")) continue;
             const updatable = new ScriptUpdatable(this.marlinRaker, file.name.split(".")[0], path.join(scriptsDir, file.name));
             this.updatables.set(updatable.name, updatable);
         }
@@ -110,10 +110,9 @@ class UpdateManager {
     public async getUpdateStatus(): Promise<IUpdateStatus> {
         const rateLimit = await UpdateManager.getRateLimit();
         const versionInfo: Record<string, unknown> = {};
-        for (const name in this.updatables) {
-            const info = this.updatables.get(name)?.info;
-            if (info) {
-                versionInfo[name] = info;
+        for (const updatable of this.updatables.values()) {
+            if (updatable.info) {
+                versionInfo[updatable.name] = updatable.info;
             }
         }
         return {
@@ -124,7 +123,6 @@ class UpdateManager {
             version_info: versionInfo
         };
     }
-
     public async notifyUpdateResponse(application: string, procId: number, message: string, complete: boolean): Promise<void> {
         return this.marlinRaker.socketHandler.broadcast(new SimpleNotification("notify_update_response", [{
             application,

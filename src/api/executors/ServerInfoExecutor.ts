@@ -59,7 +59,7 @@ class ServerInfoExecutor implements IMethodExecutor<undefined, IResult> {
             registered_directories: ["gcodes", "config", "logs", "docs", "config_examples"],
             warnings,
             websocket_count: this.marlinRaker.connectionManager.connections.length,
-            moonraker_version: packageJson.version,
+            moonraker_version: packageJson.moonrakerVersion,
             api_version: this.versionArray,
             api_version_string: packageJson.version,
             type: "marlinraker"

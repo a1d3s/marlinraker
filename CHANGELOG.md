@@ -1,3 +1,12 @@
+## [Unreleased] - 2026-12-05
+
+### Added
+- Add update scripts for fluidd, crowsnest, and fluidd-config
+
+### Fixed
+- Support symbolic links when loading update scripts
+- Avoid control characters in script update error output
+
 # Changelog
 
 All notable changes to Marlinraker will be documented in this file.
