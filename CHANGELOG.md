@@ -1,6 +1,21 @@
 # Changelog
 
 All notable changes to Marlinraker will be documented in this file.
+## 0.2.4-alpha - 2026-12-04
+### Bug Fixes
+
+- Reset persistent toolhead limit overrides on `RESTART`, `FIRMWARE_RESTART`, and `M502` (`M502\nM503`)
+- Support `P` fan index and clamp PWM values (`0..255`) when parsing `M106` in `ParserUtil`
+- Report active/feedrate speed in `GcodeMoveObject` instead of static `0.0`
+- Update `config/marlinraker.toml` default port (`7127`) and serial settings (`/dev/ttyUSB1`, `250000` baud)
+- Avoid unused `TSender` import warning in `ServerWebcamsListExecutor`
+
+### Features
+
+- Add `SET_GCODE_OFFSET` (`Z=` / `Z_ADJUST=` via `M290`), `Z_OFFSET_APPLY_ENDSTOP` / `Z_OFFSET_APPLY_PROBE` (`M500`), `zOffset` tracking on `Printer`, and `homing_origin` Z offset in `GcodeMoveObject`
+- Expose `Z_OFFSET_APPLY_ENDSTOP` in `printer.gcode.help` (`PrinterGcodeHelpExecutor`)
+- Add `SET_VELOCITY_LIMIT` (`VELOCITY=`, `ACCEL=`, `ACCEL_TO_DECEL=`, `SQUARE_CORNER_VELOCITY=` via `M203`/`M204`) with persistent overrides on `Printer` and `ToolheadObject` (`limitsChange`)
+- Add `server.webcams.list`, `server.webcams.post_item`, and `server.webcams.delete_item` WebSocket RPC executors and register them in `SocketHandler`
 
 ## 0.2.3-alpha - 2023-04-10
 

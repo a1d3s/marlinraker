@@ -56,7 +56,7 @@ class ServerInfoExecutor implements IMethodExecutor<undefined, IResult> {
             klippy_state: this.marlinRaker.state,
             components,
             failed_components: [],
-            registered_directories: ["gcodes", "config"],
+            registered_directories: ["gcodes", "config", "logs", "docs", "config_examples"],
             warnings,
             websocket_count: this.marlinRaker.connectionManager.connections.length,
             moonraker_version: packageJson.version,

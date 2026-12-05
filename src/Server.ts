@@ -139,7 +139,7 @@ let router: Router;
     const httpServer = http.createServer(app);
     const wss = new WebSocketServer({ server: httpServer, path: "/websocket" });
 
-    const httpPort = config.getNumber("web.port", 7125);
+    const httpPort = config.getNumber("web.port", 7127);
     httpServer.listen(httpPort);
     logger.info(`App listening on port ${httpPort}`);
 

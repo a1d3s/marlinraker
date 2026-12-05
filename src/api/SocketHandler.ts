@@ -57,6 +57,10 @@ import MachineServicesRestartExecutor from "./executors/MachineServicesRestartEx
 import MachineServicesStartExecutor from "./executors/MachineServicesStartExecutor";
 import MachineServicesStopExecutor from "./executors/MachineServicesStopExecutor";
 import PrinterObjectsQueryExecutor from "./executors/PrinterObjectsQueryExecutor";
+import AccessOneshotTokenExecutor from "./executors/AccessOneshotTokenExecutor";
+import ServerWebcamsListExecutor from "./executors/ServerWebcamsListExecutor";
+import ServerWebcamsPostItemExecutor from "./executors/ServerWebcamsPostItemExecutor";
+import ServerWebcamsDeleteItemExecutor from "./executors/ServerWebcamsDeleteItemExecutor";
 
 interface ISocketResponse {
     id: number;
@@ -73,6 +77,7 @@ class SocketHandler extends MessageHandler {
 
         this.methodExecutors = new NamedObjectMap<IMethodExecutor<unknown, unknown>>(
             [
+                new AccessOneshotTokenExecutor(marlinRaker),
                 new MachineProcStatsExecutor(marlinRaker),
                 new MachineRebootExecutor(),
                 new MachineServicesRestartExecutor(marlinRaker),
@@ -122,7 +127,10 @@ class SocketHandler extends MessageHandler {
                 new ServerInfoExecutor(marlinRaker),
                 new ServerJobQueueStatusExecutor(marlinRaker),
                 new ServerRestartExecutor(marlinRaker),
-                new ServerTemperatureStoreExecutor(marlinRaker)
+                new ServerTemperatureStoreExecutor(marlinRaker),
+                new ServerWebcamsListExecutor(marlinRaker),
+                new ServerWebcamsPostItemExecutor(marlinRaker),
+                new ServerWebcamsDeleteItemExecutor(marlinRaker)
             ] as IMethodExecutor<unknown, unknown>[]
         );
 

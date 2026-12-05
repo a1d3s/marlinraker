@@ -33,6 +33,7 @@ interface IPrinterEvents {
     fanSpeedChange: () => void;
     factorChange: () => void;
     homedAxesChange: () => void;
+    limitsChange: () => void;
     actualPositionChange: (oldPos: TVec4, newPos: TVec4) => void;
     error: (err: Error) => void;
     updateBedMesh: (bedMesh: IBedMesh) => void;
@@ -56,9 +57,12 @@ class Printer extends SerialGcodeDevice {
     public isM73Supported!: boolean;
     public isPrusa!: boolean;
     public pauseState?: IPauseState;
+    public overrideMaxAccelToDecel?: number;
+    public overrideSquareCornerVelocity?: number;
     public actualVelocity!: number;
     public actualExtruderVelocity!: number;
     public extrudedFilamentOffset!: number;
+    public zOffset!: number;
     public limits!: IPrinterLimits;
 
     public constructor(marlinRaker: MarlinRaker, serialPort: string, baudRate: number) {
@@ -107,6 +111,7 @@ class Printer extends SerialGcodeDevice {
         this.actualVelocity = 0;
         this.actualExtruderVelocity = 0;
         this.extrudedFilamentOffset = 0;
+        this.zOffset = 0;
         this.limits = { maxFeedrate: [300, 300, 5], maxAccel: [3000, 3000, 100] };
     }
 

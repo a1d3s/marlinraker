@@ -5,6 +5,7 @@ import path from "path";
 import crypto from "crypto";
 import { rootDir, router } from "../../Server";
 import MarlinRaker from "../../MarlinRaker";
+import ServerFilesGetDirectoryExecutor from "../executors/ServerFilesGetDirectoryExecutor";
 
 class FileHandler {
 
@@ -15,11 +16,15 @@ class FileHandler {
         this.handleUpload("/server/files/upload");
         this.handleDelete();
         FileHandler.handleDownload();
+        this.handleDirectory();
     }
 
     private static handleDownload(): void {
         router.use("/server/files/gcodes/", express.static(path.join(rootDir, "gcodes")));
         router.use("/server/files/config/", express.static(path.join(rootDir, "config")));
+        router.use("/server/files/logs/", express.static(path.join(rootDir, "logs")));
+        router.use("/server/files/docs/", express.static(path.join(rootDir, "docs")));
+        router.use("/server/files/config_examples/", express.static(path.join(rootDir, "config_examples")));
     }
 
     private handleDelete(): void {
@@ -99,6 +104,29 @@ class FileHandler {
             });
 
             stream.pipe(hash);
+        });
+    }
+
+    private handleDirectory(): void {
+        const getDirectoryExecutor = new ServerFilesGetDirectoryExecutor(this.marlinRaker);
+        router.get("/server/files/directory", async (req, res) => {
+            try {
+                const rawPath = typeof req.query.path === "string" ? req.query.path : undefined;
+                const extended = req.query.extended === "true" || req.query.extended === "1";
+                const result = await getDirectoryExecutor.invoke("http" as never, {
+                    path: rawPath,
+                    extended
+                });
+                res.send({ result });
+            } catch (e) {
+                res.status(400).send({
+                    error: {
+                        code: 400,
+                        message: e instanceof Error ? e.message : String(e),
+                        traceback: ""
+                    }
+                });
+            }
         });
     }
 }

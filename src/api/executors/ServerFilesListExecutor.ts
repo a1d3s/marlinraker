@@ -3,7 +3,7 @@ import { IFileInfo } from "../../files/FileManager";
 import MarlinRaker from "../../MarlinRaker";
 
 interface IParams {
-    root: "gcodes" | "config";
+    root: "gcodes" | "config" | "logs";
 }
 
 class ServerFilesListExecutor implements IMethodExecutor<IParams, IFileInfo[]> {

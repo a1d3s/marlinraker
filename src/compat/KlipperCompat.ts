@@ -8,6 +8,14 @@ class KlipperCompat {
         this.marlinRaker = marlinRaker;
     }
 
+    private resetLimitOverrides(): void {
+        const printer = this.marlinRaker.printer;
+        if (!printer) return;
+        printer.overrideMaxAccelToDecel = undefined;
+        printer.overrideSquareCornerVelocity = undefined;
+        printer.emit("limitsChange");
+    }
+
     public translateCommand(klipperCommand: string): (() => Promise<void>) | null {
 
         if (/^SET_HEATER_TEMPERATURE(\s|$)/i.test(klipperCommand)) {
@@ -97,14 +105,98 @@ class KlipperCompat {
 
         } else if (/^RESTART(\s|$)/i.test(klipperCommand)) {
             return async () => {
+                this.resetLimitOverrides();
                 await this.marlinRaker.restart();
             };
 
         } else if (/^FIRMWARE_RESTART(\s|$)/i.test(klipperCommand)) {
             return async () => {
+                this.resetLimitOverrides();
                 await this.marlinRaker.reconnect();
             };
+        } else if (/^M502(\s|$)/i.test(klipperCommand)) {
+            return async () => {
+                if (!this.marlinRaker.printer) return;
+                this.resetLimitOverrides();
+                await this.marlinRaker.printer.queueGcode("M502\nM503", false, false);
+            };
+        } else if (/^SET_GCODE_OFFSET(\s|$)/i.test(klipperCommand)) {
+            return async () => {
+                if (!this.marlinRaker.printer) return;
+                const args = klipperCommand.split(/\s+/).slice(1);
+                const zAdjustArg = args.find((s) => s.toUpperCase().startsWith("Z_ADJUST="))?.substring(9);
+                const zArg = args.find((s) => s.toUpperCase().startsWith("Z="))?.substring(2);
 
+                const currentOffset = this.marlinRaker.printer.zOffset;
+                let delta = 0;
+
+                if (zAdjustArg !== undefined) {
+                    const parsed = Number.parseFloat(zAdjustArg);
+                    if (Number.isNaN(parsed)) throw new Error(`unable to parse Z_ADJUST=${zAdjustArg}`);
+                    delta = parsed;
+                    this.marlinRaker.printer.zOffset = Number((currentOffset + delta).toFixed(4));
+                } else if (zArg !== undefined) {
+                    const parsed = Number.parseFloat(zArg);
+                    if (Number.isNaN(parsed)) throw new Error(`unable to parse Z=${zArg}`);
+                    delta = Number((parsed - currentOffset).toFixed(4));
+                    this.marlinRaker.printer.zOffset = Number(parsed.toFixed(4));
+                }
+
+                if (delta !== 0) {
+                    await this.marlinRaker.printer.queueGcode(`M290 Z${delta}`, false, false);
+                }
+            };
+
+        } else if (/^Z_OFFSET_APPLY_(ENDSTOP|PROBE)(\s|$)/i.test(klipperCommand)) {
+            return async () => {
+                if (!this.marlinRaker.printer) return;
+                await this.marlinRaker.printer.queueGcode("M500", false, false);
+            };
+        } else if (/^SET_VELOCITY_LIMIT(\s|$)/i.test(klipperCommand)) {
+            return async () => {
+                if (!this.marlinRaker.printer) return;
+                const args = klipperCommand.split(/\s+/).slice(1);
+                const parseParam = (prefix: string): number | undefined => {
+                    const raw = args.find((s) => s.toUpperCase().startsWith(prefix))?.substring(prefix.length);
+                    if (raw === undefined) return undefined;
+                    const num = Number.parseFloat(raw);
+                    if (Number.isNaN(num)) throw new Error(`unable to parse ${prefix}${raw}`);
+                    return num;
+                };
+
+                const vel = parseParam("VELOCITY=");
+                const accel = parseParam("ACCEL=");
+                const accelToDecel = parseParam("ACCEL_TO_DECEL=");
+                const squareCornerVel = parseParam("SQUARE_CORNER_VELOCITY=");
+
+                const printer = this.marlinRaker.printer as unknown as {
+                    limits: { maxFeedrate: [number, number, number]; maxAccel: [number, number, number] };
+                    overrideMaxAccelToDecel?: number;
+                    overrideSquareCornerVelocity?: number;
+                    emit: (event: string, ...args: unknown[]) => void;
+                    queueGcode: (cmd: string, wait?: boolean, log?: boolean) => Promise<string>;
+                };
+
+                if (vel !== undefined) {
+                    printer.limits.maxFeedrate[0] = vel;
+                    printer.limits.maxFeedrate[1] = vel;
+                    await printer.queueGcode(`M203 X${vel} Y${vel}`, false, false);
+                }
+                if (accel !== undefined) {
+                    printer.limits.maxAccel[0] = accel;
+                    printer.limits.maxAccel[1] = accel;
+                    await printer.queueGcode(`M204 P${accel}`, false, false);
+                }
+                if (accelToDecel !== undefined) {
+                    printer.overrideMaxAccelToDecel = accelToDecel;
+                    await printer.queueGcode(`M204 R${accelToDecel}`, false, false);
+                }
+                if (squareCornerVel !== undefined) {
+                    printer.overrideSquareCornerVelocity = squareCornerVel;
+                }
+
+                printer.emit("limitsChange");
+            };
         } else if (/^TURN_OFF_HEATERS(\s|$)/i.test(klipperCommand)) {
             return async () => {
                 if (this.marlinRaker.printer) {

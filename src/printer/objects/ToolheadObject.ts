@@ -34,6 +34,7 @@ class ToolheadObject extends PrinterObject<IObject> {
         this.marlinRaker.on("stateChange", (state) => {
             if (state === "ready") {
                 this.marlinRaker.printer?.on("homedAxesChange", this.emit.bind(this));
+                this.marlinRaker.printer?.on("limitsChange", this.emit.bind(this));
             }
         });
 
@@ -44,12 +45,22 @@ class ToolheadObject extends PrinterObject<IObject> {
     }
 
     protected get(): IObject {
+        const printer = this.marlinRaker.printer;
+        const maxFeedrate = printer?.limits.maxFeedrate ?? [300, 300, 5];
+        const maxAccel = printer?.limits.maxAccel ?? [3000, 3000, 100];
+        const maxVel = Math.min(maxFeedrate[0], maxFeedrate[1]);
+        const maxAcc = Math.min(maxAccel[0], maxAccel[1]);
+
         return {
-            homed_axes: this.marlinRaker.printer?.getHomedAxesString() ?? "",
+            homed_axes: printer?.getHomedAxesString() ?? "",
             print_time: 0,
             estimated_print_time: 0,
             extruder: "extruder",
-            position: this.marlinRaker.printer?.actualPosition ?? [0, 0, 0, 0],
+            position: printer?.actualPosition ?? [0, 0, 0, 0],
+            max_velocity: maxVel,
+            max_accel: maxAcc,
+            max_accel_to_decel: (printer as unknown as { overrideMaxAccelToDecel?: number }).overrideMaxAccelToDecel ?? maxAcc / 2,
+            square_corner_velocity: (printer as unknown as { overrideSquareCornerVelocity?: number }).overrideSquareCornerVelocity ?? 5,
             axis_minimum: [0, 0, 0, 0],
             axis_maximum: [...this.printVolume, 0]
         };

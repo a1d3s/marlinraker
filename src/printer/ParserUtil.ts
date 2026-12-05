@@ -156,12 +156,19 @@ class ParserUtil {
     }
 
     public static parseM106Request(line: string): number {
-        const result = Number.parseInt(line
-            .split(" ")
-            .slice(1)
-            .find((s) => s.startsWith("S"))
-            ?.substring(1) ?? "");
-        return Number.isNaN(result) ? 255 : result;
+        const tokens = line.trim().split(/\s+/).slice(1);
+        const pToken = tokens.find((s) => /^P\d+$/i.test(s));
+        if (pToken) {
+            const pIdx = Number.parseInt(pToken.substring(1), 10);
+            if (!Number.isNaN(pIdx) && pIdx !== 0) {
+                return 0;
+            }
+        }
+        const sToken = tokens.find((s) => /^S[-+]?\d+(?:\.\d+)?$/i.test(s));
+        if (!sToken) return 255;
+        const parsed = Number.parseFloat(sToken.substring(1));
+        if (Number.isNaN(parsed)) return 255;
+        return Math.max(0, Math.min(255, Math.round(parsed)));
     }
 
     public static parseM220M221Request(line: string): number | undefined {

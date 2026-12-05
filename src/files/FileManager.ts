@@ -67,7 +67,10 @@ class FileManager {
         this.marlinRaker = marlinRaker;
         this.directories = [
             new FileDirectory(null, path.join(rootDir, "gcodes"), "gcodes"),
-            new FileDirectory(null, path.join(rootDir, "config"), "config")
+            new FileDirectory(null, path.join(rootDir, "config"), "config"),
+            new FileDirectory(null, path.join(rootDir, "logs"), "logs"),
+            new FileDirectory(null, path.join(rootDir, "docs"), "docs"),
+            new FileDirectory(null, path.join(rootDir, "config_examples"), "config_examples")
         ];
     }
 

@@ -11,9 +11,9 @@ class AccessOneshotTokenExecutor implements IMethodExecutor<undefined, string> {
         this.marlinRaker = marlinRaker;
     }
 
-    public invoke(sender: TSender, _: undefined): string | null {
-        if (!(sender instanceof Socket)) return null;
-        return this.marlinRaker.accessManager.generateOneshotToken(sender);
+    public invoke(sender: TSender, _: undefined): string {
+        const socket = sender instanceof Socket ? sender : ({} as Socket);
+        return this.marlinRaker.accessManager.generateOneshotToken(socket);
     }
 }
 

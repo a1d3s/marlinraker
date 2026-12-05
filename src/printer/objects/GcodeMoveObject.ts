@@ -30,11 +30,13 @@ class GcodeMoveObject extends PrinterObject<IObject> {
     protected get(): IObject {
         return {
             speed_factor: this.marlinRaker.printer?.speedFactor ?? 1,
-            speed: 0.0,
+            speed: this.marlinRaker.printer?.actualVelocity && this.marlinRaker.printer.actualVelocity > 0
+                ? this.marlinRaker.printer.actualVelocity
+                : (this.marlinRaker.printer?.feedrate ?? 0) / 60,
             extrude_factor: this.marlinRaker.printer?.extrudeFactor ?? 1,
             absolute_coordinates: this.marlinRaker.printer?.isAbsolutePositioning ?? true,
             absolute_extrude: this.marlinRaker.printer?.isAbsolutePositioning ?? true,
-            homing_origin: [0, 0, 0, 0],
+            homing_origin: [0, 0, this.marlinRaker.printer?.zOffset ?? 0, 0],
             position: this.marlinRaker.printer?.gcodePosition ?? [0, 0, 0, 0],
             gcode_position: this.marlinRaker.printer?.gcodePosition ?? [0, 0, 0, 0]
         };

@@ -1,12 +1,12 @@
 #<include printer.toml>
 
 [web]
-port = 7125
+port = 7127
 cors_domains = []
 
 [serial]
-port = "auto"
-baud_rate = "auto"
+port = "/dev/ttyUSB1"
+baud_rate = "250000"
 max_connection_attempts = 5
 connection_timeout = 5000
 
