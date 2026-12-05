@@ -250,4 +250,4 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Rufe anschließend `http://<ip-adresse>/` im Browser auf und prüfe, ob Fluidd lädt, sich mit `marlinraker` verbindet und die Kamera unter `/webcam/?action=stream` bzw. `/webcam/?action=snapshot` erreichbar ist.
 
-For more information, check out the [official documentation](https://marlinraker.readthedocs.io/).
+For more information, check out the [official documentation](https://marlinraker.readthedocs.io/) [a1d3s blog](https://www.piprojects.net/3d-druck/marlinraker-und-fluidd).
