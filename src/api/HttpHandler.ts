@@ -4,6 +4,7 @@ import ServerInfoExecutor from "./executors/ServerInfoExecutor";
 import MachineSystemInfoExecutor from "./executors/MachineSystemInfoExecutor";
 import ServerConfigExecutor from "./executors/ServerConfigExecutor";
 import ServerDatabaseListExecutor from "./executors/ServerDatabaseListExecutor";
+import ServerDatabaseBackupExecutor from "./executors/ServerDatabaseBackupExecutor";
 import MessageHandler from "./MessageHandler";
 import { IMethodExecutor } from "./executors/IMethodExecutor";
 import PrinterObjectsListExecutor from "./executors/PrinterObjectsListExecutor";
@@ -32,6 +33,9 @@ import ServerFilesMoveExecutor from "./executors/ServerFilesMoveExecutor";
 import ServerFilesCopyExecutor from "./executors/ServerFilesCopyExecutor";
 import PrinterFirmwareRestartExecutor from "./executors/PrinterFirmwareRestartExecutor";
 import ServerDatabaseDeleteItemExecutor from "./executors/ServerDatabaseDeleteItemExecutor";
+import ServerDatabaseCompactExecutor from "./executors/ServerDatabaseCompactExecutor";
+import ServerDatabaseDeleteBackupExecutor from "./executors/ServerDatabaseDeleteBackupExecutor";
+import ServerDatabaseRestoreExecutor from "./executors/ServerDatabaseRestoreExecutor";
 import NamedObjectMap from "../util/NamedObjectMap";
 import MachineUpdateStatusExecutor from "./executors/MachineUpdateStatusExecutor";
 import MachineUpdateClientExecutor from "./executors/MachineUpdateClientExecutor";
@@ -53,6 +57,9 @@ import MachineServicesStartExecutor from "./executors/MachineServicesStartExecut
 import MachineServicesStopExecutor from "./executors/MachineServicesStopExecutor";
 import PrinterObjectsQueryExecutor from "./executors/PrinterObjectsQueryExecutor";
 import PrinterObjectsSubscribeExecutor from "./executors/PrinterObjectsSubscribeExecutor";
+import ServerWebcamsListExecutor from "./executors/ServerWebcamsListExecutor";
+import ServerWebcamsPostItemExecutor from "./executors/ServerWebcamsPostItemExecutor";
+import ServerWebcamsDeleteItemExecutor from "./executors/ServerWebcamsDeleteItemExecutor";
 
 class HttpHandler extends MessageHandler {
 
@@ -94,6 +101,10 @@ class HttpHandler extends MessageHandler {
                 new ServerDatabaseGetItemExecutor(marlinRaker),
                 new ServerDatabaseListExecutor(marlinRaker),
                 new ServerDatabasePostItemExecutor(marlinRaker),
+                new ServerDatabaseCompactExecutor(marlinRaker),
+                new ServerDatabaseBackupExecutor(marlinRaker),
+                new ServerDatabaseDeleteBackupExecutor(marlinRaker),
+                new ServerDatabaseRestoreExecutor(marlinRaker),
                 new ServerFilesCopyExecutor(marlinRaker),
                 new ServerFilesDeleteDirectoryExecutor(marlinRaker),
                 new ServerFilesGetDirectoryExecutor(marlinRaker),
@@ -110,7 +121,10 @@ class HttpHandler extends MessageHandler {
                 new ServerInfoExecutor(marlinRaker),
                 new ServerJobQueueStatusExecutor(marlinRaker),
                 new ServerRestartExecutor(marlinRaker),
-                new ServerTemperatureStoreExecutor(marlinRaker)
+                new ServerTemperatureStoreExecutor(marlinRaker),
+                new ServerWebcamsListExecutor(marlinRaker),
+                new ServerWebcamsPostItemExecutor(marlinRaker),
+                new ServerWebcamsDeleteItemExecutor(marlinRaker)
             ] as IMethodExecutor<unknown, unknown>[]
         );
 
