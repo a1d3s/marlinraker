@@ -1,9 +1,21 @@
+
+## [0.2.5-2] - 2026-12-06
+
+### Added
+- **Webcam HTTP & Fluidd Init Support:** Registered `server.webcams.list`, `server.webcams.post_item`, and `server.webcams.delete_item` in `HttpHandler` and exposed both `"webcams"` and `"webcam"` components in `server.info` so Fluidd automatically initializes and persists camera configurations.
+- **Database Backup & Maintenance Endpoints:** Added `server.database.backup`, `server.database.restore`, `server.database.delete_backup`, and `server.database.compact` executors to both HTTP and WebSocket handlers, and extended `server.database.list` to return available backup files.
+
+### Changed
+- **Repository Hygiene:** Ignored the runtime `backups/` directory in `.gitignore`.
+
+
 ## [0.2.5-1] - 2026-12-06
 
 ### Fixed
 - **Update Routines (`marlinraker.sh`, `fluidd.sh`, `crowsnest.sh`, `fluidd-config.sh`):** Resolved hardcoded user paths by introducing dynamic path resolution (`common-paths.sh`) with symlink support (`readlink -f`).
 - **Component & Self-Update Flow:** Fixed version detection and execution paths across update scripts so status checks (`-i`) and updates (`-u`) run reliably regardless of the installation user or directory.
-- 
+ 
+
 ## 0.2.5 - 2026-12-05
 
 ### Added
