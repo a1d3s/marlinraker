@@ -8,3 +8,4 @@ dist/
 config/database.json
 config/logs/
 data/
+backups/
