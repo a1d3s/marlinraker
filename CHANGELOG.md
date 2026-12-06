@@ -1,4 +1,10 @@
-## [Unreleased] - 2026-12-05
+## [0.2.5-1] - 2026-12-06
+
+### Fixed
+- **Update Routines (`marlinraker.sh`, `fluidd.sh`, `crowsnest.sh`, `fluidd-config.sh`):** Resolved hardcoded user paths by introducing dynamic path resolution (`common-paths.sh`) with symlink support (`readlink -f`).
+- **Component & Self-Update Flow:** Fixed version detection and execution paths across update scripts so status checks (`-i`) and updates (`-u`) run reliably regardless of the installation user or directory.
+- 
+## 0.2.5 - 2026-12-05
 
 ### Added
 - Add update scripts for fluidd, crowsnest, and fluidd-config
