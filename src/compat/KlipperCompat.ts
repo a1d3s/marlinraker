@@ -103,6 +103,41 @@ class KlipperCompat {
                 });
             };
 
+        } else if (/^BED_MESH_PROFILE(\s|$)/i.test(klipperCommand)) {
+            return async () => {
+                if (!this.marlinRaker.printer) return;
+                const saveMatch = klipperCommand.match(/\bSAVE=([^\s]+)/i);
+                const loadMatch = klipperCommand.match(/\bLOAD=([^\s]+)/i);
+                const removeMatch = klipperCommand.match(/\bREMOVE=([^\s]+)/i);
+                const bedMeshObj = this.marlinRaker.objectManager.objects.get("bed_mesh") as {
+                    saveProfile?: (n: string) => void;
+                    loadProfile?: (n: string) => boolean;
+                    removeProfile?: (n: string) => boolean;
+                    clearMesh?: () => void;
+                } | undefined;
+
+                if (saveMatch?.[1]) {
+                    const profileName = saveMatch[1];
+                    bedMeshObj?.saveProfile?.(profileName);
+                    await this.marlinRaker.printer.queueGcode("M500", false, false);
+                } else if (loadMatch?.[1]) {
+                    bedMeshObj?.loadProfile?.(loadMatch[1]);
+                    await this.marlinRaker.printer.queueGcode("M420 S1", false, false);
+                } else if (removeMatch?.[1]) {
+                    bedMeshObj?.removeProfile?.(removeMatch[1]);
+                }
+            };
+
+        } else if (/^BED_MESH_CLEAR(\s|$)/i.test(klipperCommand)) {
+            return async () => {
+                if (!this.marlinRaker.printer) return;
+                const bedMeshObj = this.marlinRaker.objectManager.objects.get("bed_mesh") as {
+                    clearMesh?: () => void;
+                } | undefined;
+                bedMeshObj?.clearMesh?.();
+                await this.marlinRaker.printer.queueGcode("M420 S0", false, false);
+            };
+
         } else if (/^RESTART(\s|$)/i.test(klipperCommand)) {
             return async () => {
                 this.resetLimitOverrides();
