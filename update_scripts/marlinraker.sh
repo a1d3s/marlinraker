@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eo pipefail
 
-REPO_DIR="/home/stefan/marlin/marlinraker"
-SERVICE_NAME="marlinraker"
+SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]:-$0}")")" && pwd)"
+# shellcheck source=./common-paths.sh
+source "$SCRIPT_DIR/common-paths.sh"
+
+REPO_DIR="$MARLINRAKER_DIR"
 
 get_local_ver() {
     git -C "$REPO_DIR" describe --tags --always 2>/dev/null || echo "?"
