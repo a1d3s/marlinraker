@@ -1,6 +1,6 @@
 {
   "name": "marlinraker",
-  "version": "0.2.5",
+  "version": "0.2.5-1",
   "moonrakerVersion": "v0.8.0-309",
   "main": "src/Server.ts",
   "scripts": {

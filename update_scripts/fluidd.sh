@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eo pipefail
 
-FLUIDD_DIR="/home/stefan/fluidd"
+SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f "${BASH_SOURCE[0]:-$0}")")" && pwd)"
+# shellcheck source=./common-paths.sh
+source "$SCRIPT_DIR/common-paths.sh"
+
+REPO_DIR="$FLUIDD_DIR"
 RELEASE_INFO="$FLUIDD_DIR/release_info.json"
 
 read_meta() {
