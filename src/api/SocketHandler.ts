@@ -37,6 +37,10 @@ import ServerFilesDeleteFileExecutor from "./executors/ServerFilesDeleteFileExec
 import { logger } from "../Server";
 import PrinterFirmwareRestartExecutor from "./executors/PrinterFirmwareRestartExecutor";
 import ServerDatabaseDeleteItemExecutor from "./executors/ServerDatabaseDeleteItemExecutor";
+import ServerDatabaseCompactExecutor from "./executors/ServerDatabaseCompactExecutor";
+import ServerDatabaseBackupExecutor from "./executors/ServerDatabaseBackupExecutor";
+import ServerDatabaseDeleteBackupExecutor from "./executors/ServerDatabaseDeleteBackupExecutor";
+import ServerDatabaseRestoreExecutor from "./executors/ServerDatabaseRestoreExecutor";
 import NamedObjectMap from "../util/NamedObjectMap";
 import MachineUpdateStatusExecutor from "./executors/MachineUpdateStatusExecutor";
 import MachineUpdateClientExecutor from "./executors/MachineUpdateClientExecutor";
@@ -110,6 +114,10 @@ class SocketHandler extends MessageHandler {
                 new ServerDatabaseGetItemExecutor(marlinRaker),
                 new ServerDatabaseListExecutor(marlinRaker),
                 new ServerDatabasePostItemExecutor(marlinRaker),
+                new ServerDatabaseCompactExecutor(marlinRaker),
+                new ServerDatabaseBackupExecutor(marlinRaker),
+                new ServerDatabaseDeleteBackupExecutor(marlinRaker),
+                new ServerDatabaseRestoreExecutor(marlinRaker),
                 new ServerFilesCopyExecutor(marlinRaker),
                 new ServerFilesDeleteDirectoryExecutor(marlinRaker),
                 new ServerFilesDeleteFileExecutor(marlinRaker),

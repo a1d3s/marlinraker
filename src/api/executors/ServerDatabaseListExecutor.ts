@@ -1,8 +1,11 @@
+import fs from "fs";
+import path from "path";
 import { IMethodExecutor, TSender } from "./IMethodExecutor";
 import MarlinRaker from "../../MarlinRaker";
 
 interface IResult {
     namespaces: string[];
+    backups: string[];
 }
 
 class ServerDatabaseListExecutor implements IMethodExecutor<undefined, IResult> {
@@ -15,8 +18,18 @@ class ServerDatabaseListExecutor implements IMethodExecutor<undefined, IResult> 
     }
 
     public async invoke(_: TSender, __: undefined): Promise<IResult> {
+        const backupDir = path.resolve(process.cwd(), "backups");
+        let backups: string[] = [];
+
+        if (fs.existsSync(backupDir)) {
+            backups = fs.readdirSync(backupDir, { withFileTypes: true })
+                .filter((entry) => entry.isFile())
+                .map((entry) => entry.name);
+        }
+
         return {
-            namespaces: await this.marlinRaker.database.getNamespaces()
+            namespaces: await this.marlinRaker.database.getNamespaces(),
+            backups
         };
     }
 }
