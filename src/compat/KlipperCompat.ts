@@ -1,4 +1,5 @@
 import MarlinRaker from "../MarlinRaker";
+import { commitPendingSaveConfig, ISavedBedMeshProfile, stageSaveConfig } from "../config/SaveConfig";
 
 class KlipperCompat {
 
@@ -95,6 +96,21 @@ class KlipperCompat {
                 const mean = grid.flat().reduce((a, b) => a + b) / grid.flat().length;
                 grid.forEach((arr) => arr.forEach((_, i) => arr[i] = Math.round((arr[i] - mean) * 100) / 100));
 
+                const meshData: ISavedBedMeshProfile = {
+                    mesh_min: [minX, minY],
+                    mesh_max: [maxX, maxY],
+                    mesh_matrix: grid.map((row) => [...row])
+                };
+                stageSaveConfig(
+                    {
+                        active_bed_mesh: "default",
+                        bed_mesh: { default: meshData }
+                    },
+                    {
+                        "bed_mesh default": { ...meshData }
+                    }
+                );
+
                 this.marlinRaker.printer.emit("updateBedMesh", {
                     grid,
                     min: [minX, minY],
@@ -119,6 +135,30 @@ class KlipperCompat {
                 if (saveMatch?.[1]) {
                     const profileName = saveMatch[1];
                     bedMeshObj?.saveProfile?.(profileName);
+                    const rawProfile = (bedMeshObj as {
+                        profiles?: Record<string, Partial<ISavedBedMeshProfile> & {
+                            min?: [number, number];
+                            max?: [number, number];
+                            grid?: number[][];
+                        }>;
+                    } | undefined)?.profiles?.[profileName];
+                    const minVec: [number, number] = rawProfile?.mesh_min ?? rawProfile?.min ?? [20, 20];
+                    const maxVec: [number, number] = rawProfile?.mesh_max ?? rawProfile?.max ?? [190, 190];
+                    const matrix: number[][] = (rawProfile?.mesh_matrix ?? rawProfile?.grid ?? []).map((row) => [...row]);
+                    const meshData: ISavedBedMeshProfile = {
+                        mesh_min: [minVec[0], minVec[1]],
+                        mesh_max: [maxVec[0], maxVec[1]],
+                        mesh_matrix: matrix
+                    };
+                    stageSaveConfig(
+                        {
+                            active_bed_mesh: profileName,
+                            bed_mesh: { [profileName]: meshData }
+                        },
+                        {
+                            [`bed_mesh ${profileName}`]: { ...meshData }
+                        }
+                    );
                     await this.marlinRaker.printer.queueGcode("M500", false, false);
                 } else if (loadMatch?.[1]) {
                     bedMeshObj?.loadProfile?.(loadMatch[1]);
@@ -178,6 +218,7 @@ class KlipperCompat {
                 }
 
                 if (delta !== 0) {
+                    this.marlinRaker.printer.emit("zOffsetChange");
                     await this.marlinRaker.printer.queueGcode(`M290 Z${delta}`, false, false);
                 }
             };
@@ -185,7 +226,25 @@ class KlipperCompat {
         } else if (/^Z_OFFSET_APPLY_(ENDSTOP|PROBE)(\s|$)/i.test(klipperCommand)) {
             return async () => {
                 if (!this.marlinRaker.printer) return;
+                const zOffset = Number(this.marlinRaker.printer.zOffset.toFixed(3));
+                stageSaveConfig(
+                    { z_offset: zOffset },
+                    { "z_offset": { z_offset: zOffset.toFixed(4) } }
+                );
+                this.marlinRaker.printer.emit("zOffsetChange");
+                await this.marlinRaker.printer.queueGcode(`M118 z_offset: ${zOffset.toFixed(3)}`, false, false);
+                await this.marlinRaker.printer.queueGcode("M118 The SAVE_CONFIG command will update the printer config file with the above and restart the printer.", false, false);
                 await this.marlinRaker.printer.queueGcode("M500", false, false);
+            };
+
+        } else if (/^SAVE_CONFIG(\s|$)/i.test(klipperCommand)) {
+            return async () => {
+                this.resetLimitOverrides();
+                commitPendingSaveConfig();
+                if (this.marlinRaker.printer) {
+                    await this.marlinRaker.printer.queueGcode("M118 Restarting printer...", false, false);
+                }
+                await this.marlinRaker.restart();
             };
         } else if (/^SET_VELOCITY_LIMIT(\s|$)/i.test(klipperCommand)) {
             return async () => {

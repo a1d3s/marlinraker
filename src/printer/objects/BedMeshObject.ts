@@ -1,9 +1,8 @@
-import fs from "fs";
-import path from "path";
 import PrinterObject from "./PrinterObject";
 import { TVec2 } from "../../util/Utils";
 import MarlinRaker from "../../MarlinRaker";
 import { config } from "../../Server";
+import { readSaveConfig } from "../../config/SaveConfig";
 
 interface IBedMeshParams {
     min_x: number;
@@ -16,11 +15,6 @@ interface IBedMeshParams {
     mesh_y_pps: number;
     algo: string;
     tension: number;
-}
-
-interface IBedMeshStoreData {
-    activeProfile?: string;
-    profiles: Record<string, IBedMeshProfile>;
 }
 
 interface IBedMeshProfile {
@@ -51,7 +45,6 @@ class BedMeshObject extends PrinterObject<IObject> {
     private max: TVec2;
     private grid: number[][];
     private profiles: Record<string, IBedMeshProfile> = {};
-    private readonly storePath: string;
 
     public constructor(marlinRaker: MarlinRaker) {
         super();
@@ -61,7 +54,6 @@ class BedMeshObject extends PrinterObject<IObject> {
         this.min = [0, 0];
         this.max = [0, 0];
         this.grid = [[]];
-        this.storePath = path.resolve(process.cwd(), "data/bed_mesh_profiles.json");
         this.loadFromDisk();
 
         if (this.isBedMesh) {
@@ -71,7 +63,6 @@ class BedMeshObject extends PrinterObject<IObject> {
                         Object.assign(this, bedMesh);
                         const profileKey = bedMesh.profile || "default";
                         this.profiles[profileKey] = this.createProfileEntry(this.grid, this.min, this.max);
-                        this.saveToDisk();
                         this.emit();
                     });
                 }
@@ -104,46 +95,35 @@ class BedMeshObject extends PrinterObject<IObject> {
     }
 
     private loadFromDisk(): void {
-        try {
-            const raw = fs.readFileSync(this.storePath, "utf8");
-            const parsed = JSON.parse(raw) as IBedMeshStoreData;
-            this.profiles = parsed.profiles;
-            if (parsed.activeProfile !== undefined && Object.prototype.hasOwnProperty.call(this.profiles, parsed.activeProfile)) {
-                const prof = this.profiles[parsed.activeProfile];
-                this.profile = parsed.activeProfile;
-                this.grid = prof.mesh_matrix.map((row) => [...row]);
-                this.min = [...prof.mesh_min] as TVec2;
-                this.max = [...prof.mesh_max] as TVec2;
+        const saved = readSaveConfig();
+        const loadedProfiles: Record<string, IBedMeshProfile> = {};
+        if (saved.bed_mesh) {
+            for (const [name, p] of Object.entries(saved.bed_mesh)) {
+                const entry = this.createProfileEntry(p.mesh_matrix, p.mesh_min, p.mesh_max);
+                loadedProfiles[name] = entry;
             }
-        } catch (_) {
-            // Ignoriere defekte oder unlesbare Store-Datei beim Start
         }
-    }
+        this.profiles = loadedProfiles;
 
-    private saveToDisk(): void {
-        try {
-            fs.mkdirSync(path.dirname(this.storePath), { recursive: true });
-            const payload: IBedMeshStoreData = {
-                activeProfile: this.profile,
-                profiles: this.profiles
-            };
-            fs.writeFileSync(this.storePath, JSON.stringify(payload, null, 2), "utf8");
-        } catch (_) {
-            // Ignoriere Schreibfehler, damit der Dienst weiterläuft
+        const active = saved.active_bed_mesh;
+        if (active !== undefined && Object.prototype.hasOwnProperty.call(this.profiles, active)) {
+            const prof = this.profiles[active];
+            this.profile = active;
+            this.grid = prof.mesh_matrix.map((row) => [...row]);
+            this.min = [...prof.mesh_min] as TVec2;
+            this.max = [...prof.mesh_max] as TVec2;
         }
     }
 
     public clearMesh(): void {
         this.profile = undefined;
         this.grid = [[]];
-        this.saveToDisk();
         this.emit();
     }
 
     public saveProfile(name: string): void {
         if (!name) return;
         this.profiles[name] = this.createProfileEntry(this.grid, this.min, this.max);
-        this.saveToDisk();
         this.emit();
     }
 
@@ -156,7 +136,6 @@ class BedMeshObject extends PrinterObject<IObject> {
         this.min = [...prof.mesh_min] as TVec2;
         this.max = [...prof.mesh_max] as TVec2;
         this.profile = name;
-        this.saveToDisk();
         this.emit();
         return true;
     }
@@ -173,7 +152,6 @@ class BedMeshObject extends PrinterObject<IObject> {
             this.profile = undefined;
         }
         this.profiles = nextProfiles;
-        this.saveToDisk();
         this.emit();
         return true;
     }

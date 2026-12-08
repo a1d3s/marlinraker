@@ -2,11 +2,18 @@ import PrinterObject from "./PrinterObject";
 import { config } from "../../Server";
 import Utils from "../../util/Utils";
 import MarlinRaker from "../../MarlinRaker";
+import {
+    getPendingSaveConfigItems,
+    hasPendingSaveConfig,
+    onSaveConfigPendingChange,
+    TPendingConfigItems
+} from "../../config/SaveConfig";
 
 interface IObject {
     config: unknown;
     settings: unknown;
     save_config_pending: boolean;
+    save_config_pending_items: TPendingConfigItems;
 }
 
 class ConfigFileObject extends PrinterObject<IObject> {
@@ -19,6 +26,9 @@ class ConfigFileObject extends PrinterObject<IObject> {
         this.marlinRaker = marlinRaker;
 
         this.marlinRaker.on("stateChange", this.emit.bind(this));
+        onSaveConfigPendingChange(() => {
+            this.emit();
+        });
     }
 
     protected get(): IObject {
@@ -41,7 +51,8 @@ class ConfigFileObject extends PrinterObject<IObject> {
         return {
             config: klipperPseudoConfig,
             settings: Utils.toLowerCaseKeys(klipperPseudoConfig),
-            save_config_pending: false
+            save_config_pending: hasPendingSaveConfig(),
+            save_config_pending_items: getPendingSaveConfigItems()
         };
     }
 }

@@ -8,6 +8,7 @@ import PositionWatcher from "./watchers/PositionWatcher";
 import Watcher from "./watchers/Watcher";
 import { TVec2, TVec4 } from "../util/Utils";
 import MarlinRaker from "../MarlinRaker";
+import { readSaveConfig } from "../config/SaveConfig";
 
 interface IPauseState {
     x: number;
@@ -33,6 +34,7 @@ interface IPrinterEvents {
     fanSpeedChange: () => void;
     factorChange: () => void;
     homedAxesChange: () => void;
+    zOffsetChange: () => void;
     limitsChange: () => void;
     actualPositionChange: (oldPos: TVec4, newPos: TVec4) => void;
     error: (err: Error) => void;
@@ -111,6 +113,7 @@ class Printer extends SerialGcodeDevice {
         this.actualVelocity = 0;
         this.actualExtruderVelocity = 0;
         this.extrudedFilamentOffset = 0;
+        void readSaveConfig();
         this.zOffset = 0;
         this.limits = { maxFeedrate: [300, 300, 5], maxAccel: [3000, 3000, 100] };
     }
