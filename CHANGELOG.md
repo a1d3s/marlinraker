@@ -1,4 +1,4 @@
-## [0.2.25-5]
+## [0.2.5-5]
 
 ### Added
 - Added `ScrewsTiltAdjustObject` and registered it in `ObjectManager` to expose `screws_tilt_adjust` status (`error`, `max_deviation`, `results`) to Fluidd.
