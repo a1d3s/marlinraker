@@ -6,6 +6,7 @@ import ToolheadObject from "./ToolheadObject";
 import HeatersObject from "./HeatersObject";
 import ConfigFileObject from "./ConfigFileObject";
 import BedMeshObject from "./BedMeshObject";
+import ScrewsTiltAdjustObject from "./ScrewsTiltAdjustObject";
 import GcodeMoveObject from "./GcodeMoveObject";
 import PrintStatsObject from "./PrintStatsObject";
 import VirtualSdCardObject from "./VirtualSdCardObject";
@@ -41,7 +42,8 @@ class ObjectManager {
             new VirtualSdCardObject(marlinRaker),
             new IdleTimeoutObject(marlinRaker),
             new PauseResumeObject(marlinRaker),
-            new BedMeshObject(marlinRaker)
+            new BedMeshObject(marlinRaker),
+            new ScrewsTiltAdjustObject(marlinRaker)
         ]);
     }
 

@@ -45,7 +45,11 @@ export function hasPendingSaveConfig(): boolean {
 }
 
 export function getPendingSaveConfigItems(): TPendingConfigItems {
-    return pendingSaveConfigItems;
+    const copy: TPendingConfigItems = {};
+    for (const [section, entries] of Object.entries(pendingSaveConfigItems)) {
+        copy[section] = { ...entries };
+    }
+    return copy;
 }
 
 export function stageSaveConfig(patch: Partial<ISaveConfigData>, items?: TPendingConfigItems): void {
@@ -228,4 +232,87 @@ export function commitPendingSaveConfig(): boolean {
     writeSaveConfig(patch, true);
     clearPendingSaveConfig();
     return true;
+}
+
+export interface IScrewPointConfig {
+    name: string;
+    x: number;
+    y: number;
+}
+
+export interface IScrewsTiltAdjustConfig {
+    screws: IScrewPointConfig[];
+    speed: number;
+    horizontalMoveZ: number;
+    screwThread: string;
+}
+
+function parseScrewCoords(raw: unknown): [number, number] | null {
+    if (Array.isArray(raw) && raw.length >= 2) {
+        const x = Number(raw[0]);
+        const y = Number(raw[1]);
+        if (Number.isFinite(x) && Number.isFinite(y)) return [x, y];
+    }
+    if (typeof raw === "string") {
+        const parts = raw.split(",").map((s) => Number.parseFloat(s.trim()));
+        if (parts.length >= 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+            return [parts[0], parts[1]];
+        }
+    }
+    return null;
+}
+
+export function readScrewsTiltAdjustConfig(): IScrewsTiltAdjustConfig {
+    const fallback: IScrewsTiltAdjustConfig = {
+        screws: [
+            { name: "screw 1", x: 30, y: 30 },
+            { name: "screw 2", x: 190, y: 30 },
+            { name: "screw 3", x: 190, y: 190 },
+            { name: "screw 4", x: 30, y: 190 }
+        ],
+        speed: 50,
+        horizontalMoveZ: 10,
+        screwThread: "CW-M4"
+    };
+
+    try {
+        const configPath = getPrinterConfigPath();
+        if (!fs.existsSync(configPath)) return fallback;
+        const raw = fs.readFileSync(configPath, "utf8");
+        const markerIndex = raw.indexOf(SAVE_CONFIG_MARKER);
+        const headContent = markerIndex === -1 ? raw : raw.slice(0, markerIndex);
+        const parsed = TOML.parse(headContent) as Record<string, unknown>;
+        const section = parsed.screws_tilt_adjust;
+        if (!section || typeof section !== "object") return fallback;
+
+        const rec = section as Record<string, unknown>;
+        const screws: IScrewPointConfig[] = [];
+
+        for (let idx = 1; idx <= 16; idx++) {
+            const coords = parseScrewCoords(rec[`screw${idx}`]);
+            if (!coords) continue;
+            const customName = rec[`screw${idx}_name`];
+            const screwName = typeof customName === "string" && customName.trim().length > 0
+                ? customName.trim()
+                : `screw ${idx}`;
+            screws.push({ name: screwName, x: coords[0], y: coords[1] });
+        }
+
+        const speedNum = typeof rec.speed === "number" ? rec.speed : Number.parseFloat(String(rec.speed ?? ""));
+        const moveZNum = typeof rec.horizontal_move_z === "number"
+            ? rec.horizontal_move_z
+            : Number.parseFloat(String(rec.horizontal_move_z ?? ""));
+        const threadStr = typeof rec.screw_thread === "string" && rec.screw_thread.trim().length > 0
+            ? rec.screw_thread.trim()
+            : fallback.screwThread;
+
+        return {
+            screws: screws.length > 0 ? screws : fallback.screws,
+            speed: Number.isFinite(speedNum) && speedNum > 0 ? speedNum : fallback.speed,
+            horizontalMoveZ: Number.isFinite(moveZNum) ? moveZNum : fallback.horizontalMoveZ,
+            screwThread: threadStr
+        };
+    } catch (_) {
+        return fallback;
+    }
 }

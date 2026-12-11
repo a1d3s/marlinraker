@@ -1,3 +1,11 @@
+## [0.2.25-5]
+
+### Added
+- Added `ScrewsTiltAdjustObject` and registered it in `ObjectManager` to expose `screws_tilt_adjust` status (`error`, `max_deviation`, `results`) to Fluidd.
+- Added calculation of screw adjustment strings (`MM:SS` with CW/CCW direction and relative/absolute Z deltas) in `KlipperCompat` for `SCREWS_TILT_CALCULATE`.
+
+### Fixed
+- Updated `getPendingSaveConfigItems()` in `SaveConfig` to return fresh copies per section/entry so `PrinterObject.getDifference()` (`Object.freeze` and `assert.deepEqual`) reliably propagates `save_config_pending_items` updates (`z_offset` and `bed_mesh`) to Fluidd's pending configuration changes modal.
 
 ## [0.2.5-2] - 2026-12-06
 
