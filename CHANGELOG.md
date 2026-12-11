@@ -7,6 +7,20 @@
 ### Fixed
 - Updated `getPendingSaveConfigItems()` in `SaveConfig` to return fresh copies per section/entry so `PrinterObject.getDifference()` (`Object.freeze` and `assert.deepEqual`) reliably propagates `save_config_pending_items` updates (`z_offset` and `bed_mesh`) to Fluidd's pending configuration changes modal.
 
+## [0.2.5-4] - 2026-12-08
+
+### Fixed
+- Fixed saving and restoring `z_offset` and `bed_mesh` state across `SaveConfig`, `KlipperCompat`, `Printer`, `BedMeshObject`, and `ConfigFileObject`.
+
+## [0.2.5-3] - 2026-12-06
+
+### Added
+- Added persistent bed mesh profile storage in `data/bed_mesh_profiles.json` (`saveProfile`, `loadProfile`, `removeProfile`, `clearMesh`) in `BedMeshObject`.
+- Added Klipper compatibility handlers for `BED_MESH_PROFILE` (`SAVE=`, `LOAD=`, `REMOVE=`) and `BED_MESH_CLEAR` in `KlipperCompat`.
+
+### Changed
+- Added `deploy/` to `.gitignore`.
+
 ## [0.2.5-2] - 2026-12-06
 
 ### Added

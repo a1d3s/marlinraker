@@ -6,6 +6,7 @@ import {
     getPendingSaveConfigItems,
     hasPendingSaveConfig,
     onSaveConfigPendingChange,
+    readScrewsTiltAdjustConfig,
     TPendingConfigItems
 } from "../../config/SaveConfig";
 
@@ -45,6 +46,23 @@ class ConfigFileObject extends PrinterObject<IObject> {
                     max_z_velocity: limits.maxFeedrate[2],
                     max_z_accel: limits.maxAccel[2]
                 }
+            };
+        }
+
+        const screwsCfg = readScrewsTiltAdjustConfig();
+        if (screwsCfg.screws.length > 0) {
+            const screwsSection: Record<string, unknown> = {
+                speed: screwsCfg.speed,
+                horizontal_move_z: screwsCfg.horizontalMoveZ,
+                screw_thread: screwsCfg.screwThread
+            };
+            screwsCfg.screws.forEach((s, idx) => {
+                screwsSection[`screw${idx + 1}`] = [s.x, s.y];
+                screwsSection[`screw${idx + 1}_name`] = s.name;
+            });
+            klipperPseudoConfig = {
+                ...klipperPseudoConfig,
+                screws_tilt_adjust: screwsSection
             };
         }
 

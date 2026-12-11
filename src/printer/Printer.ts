@@ -67,6 +67,8 @@ class Printer extends SerialGcodeDevice {
     public zOffset!: number;
     public limits!: IPrinterLimits;
 
+    public lastBedZ: number | null = null;
+
     public constructor(marlinRaker: MarlinRaker, serialPort: string, baudRate: number) {
         super(marlinRaker, serialPort, baudRate);
 
@@ -145,6 +147,10 @@ class Printer extends SerialGcodeDevice {
 
         if (this.marlinRaker.state === "ready" && line.startsWith("echo:")) {
             const response = line.substring(5);
+            const bedZMatch = /^Bed\s+Z\s*[:=]\s*(-?\d+(?:\.\d+)?)/i.exec(response);
+            if (bedZMatch) {
+                this.lastBedZ = Number.parseFloat(bedZMatch[1]);
+            }
             if (response.startsWith("busy:")) return false;
             void this.marlinRaker.socketHandler.broadcast(new SimpleNotification("notify_gcode_response", [response]));
 
